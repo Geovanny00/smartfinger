@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -191,6 +192,17 @@ private val handIcon: Path = PathParser().parsePathString(
         "M15 13V6.5C15 5.67 15.67 5 16.5 5C17.33 5 18 5.67 18 6.5V14M18 14V9.5C18 8.67 18.67 8 19.5 8C20.33 8 21 8.67 21 9.5" +
         "V18.5C21 23.19 17.19 27 12.5 27H11.5C7.91 27 5 24.09 5 20.5V16.5C5 15.67 5.67 15 6.5 15C7.33 15 8 15.67 8 16.5V18",
 ).toPath()
+
+/** Logo de SmartFinger (puño robótico) recortado en círculo. */
+@Composable
+fun SmartFingerLogo(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Image(
+        painter = androidx.compose.ui.res.painterResource(com.example.smartfinger.R.drawable.logo_smartfinger),
+        contentDescription = "Logo de SmartFinger",
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        modifier = modifier.clip(androidx.compose.foundation.shape.CircleShape),
+    )
+}
 
 @Composable
 fun HandIcon(color: Color, modifier: Modifier = Modifier) {

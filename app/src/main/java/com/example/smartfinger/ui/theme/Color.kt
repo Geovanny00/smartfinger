@@ -3,7 +3,8 @@ package com.example.smartfinger.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Paleta tomada de la interfaz web del ESP32.
-val BgTop = Color(0xFF111C2E)
+// Azul del logo (#091A3A) como tono superior del fondo.
+val BgTop = Color(0xFF091A3A)
 val BgBottom = Color(0xFF090D14)
 val BgEmergencyTop = Color(0xFF3B0D14)
 
@@ -17,7 +18,8 @@ val TextSoft = Color(0xFFCBD5E1)
 val TextMuted = Color(0xFF94A3B8)
 val TextDim = Color(0xFF64748B)
 
-val Cyan = Color(0xFF38BDF8)
+// Celeste del logo de SmartFinger.
+val Cyan = Color(0xFF38B6FF)
 val CyanBadge = Color(0xFF22D3EE)
 val Blue = Color(0xFF60A5FA)
 val Green = Color(0xFF4ADE80)

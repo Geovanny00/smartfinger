@@ -8,4 +8,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="sf_background">#FF090D14</color>
+    <!-- Colores del logo de SmartFinger -->
+    <color name="ic_launcher_background">#FF091A3A</color>
 </resources>

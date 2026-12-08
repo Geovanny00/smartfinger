@@ -82,7 +82,12 @@ fun DashboardScreen(viewModel: GloveViewModel) {
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
-            TopBrandBar(state.connection, state.gloveIp, onOpenSettings = { showSettings = true })
+            TopBrandBar(
+                state.connection,
+                state.gloveIp,
+                onOpenSettings = { showSettings = true },
+                onOpenGuide = viewModel::openGuide,
+            )
 
             MessageCard(
                 display = state.display,

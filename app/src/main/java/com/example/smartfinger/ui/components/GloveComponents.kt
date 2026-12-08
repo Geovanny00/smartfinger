@@ -169,14 +169,14 @@ internal fun SectionTitle(text: String) {
 // ============================================================ Barra superior
 
 @Composable
-fun TopBrandBar(connection: ConnectionStatus, ip: String, onOpenSettings: () -> Unit) {
+fun TopBrandBar(connection: ConnectionStatus, ip: String, onOpenSettings: () -> Unit, onOpenGuide: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp),
     ) {
-        HandIcon(Cyan, Modifier.size(26.dp))
+        SmartFingerLogo(Modifier.size(32.dp))
         Spacer(Modifier.width(10.dp))
         Text(
             buildAnnotatedString {
@@ -212,6 +212,19 @@ fun TopBrandBar(connection: ConnectionStatus, ip: String, onOpenSettings: () -> 
             Text("$label · $ip", color = TextSoft, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.width(6.dp))
             Text("⚙", color = TextMuted, fontSize = 13.sp)
+        }
+        Spacer(Modifier.width(8.dp))
+        // Vuelve a abrir la guía de uso.
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(Inset)
+                .border(1.dp, Cyan.copy(alpha = 0.5f), CircleShape)
+                .clickable(onClick = onOpenGuide),
+        ) {
+            Text("?", color = Cyan, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
 }

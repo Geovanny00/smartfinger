@@ -39,7 +39,11 @@ data class GloveUiState(
     val history: List<HistoryEntry> = emptyList(),
     /** Datos de las gráficas "Sensores en vivo". */
     val sensors: SensorHistory = SensorHistory(),
+    val onboarding: OnboardingMode = OnboardingMode.HIDDEN,
 )
+
+/** FIRST_RUN: bienvenida + guía. HELP: solo la guía (botón "?"). */
+enum class OnboardingMode { HIDDEN, FIRST_RUN, HELP }
 
 class GloveViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -47,7 +51,11 @@ class GloveViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = GloveRepository(app)
 
     private val _uiState = MutableStateFlow(
-        GloveUiState(gloveIp = settings.gloveIp, voiceEnabled = settings.voiceEnabled),
+        GloveUiState(
+            gloveIp = settings.gloveIp,
+            voiceEnabled = settings.voiceEnabled,
+            onboarding = if (settings.onboardingDone) OnboardingMode.HIDDEN else OnboardingMode.FIRST_RUN,
+        ),
     )
     val uiState: StateFlow<GloveUiState> = _uiState.asStateFlow()
 
@@ -166,6 +174,13 @@ class GloveViewModel(app: Application) : AndroidViewModel(app) {
             delay(1_800)
             _uiState.update { it.copy(calibration = CalibrationStatus.IDLE) }
         }
+    }
+
+    fun openGuide() = _uiState.update { it.copy(onboarding = OnboardingMode.HELP) }
+
+    fun finishOnboarding() {
+        settings.onboardingDone = true
+        _uiState.update { it.copy(onboarding = OnboardingMode.HIDDEN) }
     }
 
     fun updateGloveIp(ip: String) {
