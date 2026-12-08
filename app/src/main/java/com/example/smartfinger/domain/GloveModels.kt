@@ -56,7 +56,7 @@ data class PostureState(
 data class GloveDisplayState(
     val message: MessageState = MessageState(),
     val fingers: List<FingerState> = Finger.entries.map { FingerState(false, it.restLabel) },
-    val activeCountText: String = "0 / 5 Doblados",
+    val activeCountText: String = "0 de 5 doblados",
     val fingersLocked: Boolean = false,
     /** La alarma de emergencia (pulgar) está sonando. */
     val alarmRinging: Boolean = false,

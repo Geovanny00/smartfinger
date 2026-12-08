@@ -186,8 +186,11 @@ fun TopBrandBar(connection: ConnectionStatus, ip: String, onOpenSettings: () -> 
             fontSize = 16.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 1.5.sp,
+            maxLines = 1,
+            softWrap = false,
         )
         Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
         val (dot, label) = when (connection) {
             ConnectionStatus.CONNECTED -> Green to "Conectado"
             ConnectionStatus.CONNECTING -> AmberSoft to "Buscando…"
@@ -209,7 +212,15 @@ fun TopBrandBar(connection: ConnectionStatus, ip: String, onOpenSettings: () -> 
                     .background(dot, CircleShape),
             )
             Spacer(Modifier.width(6.dp))
-            Text("$label · $ip", color = TextSoft, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            // Solo el estado, en una línea: la IP se consulta y cambia en ⚙.
+            Text(
+                label,
+                color = TextSoft,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+            )
             Spacer(Modifier.width(6.dp))
             Text("⚙", color = TextMuted, fontSize = 13.sp)
         }
@@ -357,7 +368,7 @@ fun MessageCard(
         Spacer(Modifier.height(14.dp))
         val active = display.alarmRinging
         Text(
-            if (active) "🚨 ¡ALARMA DE EMERGENCIA ACTIVADA! 🚨" else "🚨 ALARMA DE EMERGENCIA EN ESPERA",
+            if (active) "¡ALARMA DE EMERGENCIA ACTIVADA!" else "ALARMA DE EMERGENCIA EN ESPERA",
             color = if (active) Color.White else TextDim,
             fontSize = 12.5.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -393,13 +404,9 @@ private fun rememberPulse(active: Boolean): Float {
 fun FingersCard(display: GloveDisplayState, connected: Boolean) {
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            SectionTitle("Movimiento de los dedos")
-            Spacer(Modifier.weight(1f))
-            if (display.fingersLocked) {
-                StatusBadge(display.activeCountText, TextDim, Color(0xFFF8FAFC))
-            } else {
-                StatusBadge(display.activeCountText, CyanBadge, Color(0xFF082F49))
-            }
+            Box(Modifier.weight(1f)) { SectionTitle("Movimiento de los dedos") }
+            Spacer(Modifier.width(8.dp))
+            BentCounter(display)
         }
         Spacer(Modifier.height(16.dp))
 
@@ -441,6 +448,43 @@ fun FingersCard(display: GloveDisplayState, connected: Boolean) {
                 letterSpacing = 1.6.sp,
             )
         }
+    }
+}
+
+/** Cinco puntos con el color de cada dedo + "2 de 5". */
+@Composable
+private fun BentCounter(display: GloveDisplayState) {
+    val locked = display.fingersLocked
+    val bent = if (locked) 0 else display.fingers.count { it.bent }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(Inset)
+            .border(1.dp, (if (locked) TextDim else Cyan).copy(alpha = 0.35f), CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        Finger.entries.forEachIndexed { i, finger ->
+            val on = !locked && display.fingers[i].bent
+            val dot by animateColorAsState(
+                if (on) finger.palette.accent else TextDim.copy(alpha = 0.35f),
+                label = "dot${finger.name}",
+            )
+            Box(
+                Modifier
+                    .padding(horizontal = 2.dp)
+                    .size(8.dp)
+                    .background(dot, CircleShape),
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            if (locked) "Bloqueados" else "$bent de 5",
+            color = if (locked) TextMuted else TextPrimary,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
     }
 }
 

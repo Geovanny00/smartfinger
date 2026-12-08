@@ -58,7 +58,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
                 events += GloveEvent.WarningBeep
                 events += GloveEvent.Speak("Cuidado, mover mucho la mano puede dañar los sensores.")
                 events += GloveEvent.AddHistory(
-                    "⚠️ Movimiento excesivo: riesgo de dañar los sensores.", HistoryKind.WARNING,
+                    "Movimiento excesivo: riesgo de dañar los sensores.", HistoryKind.WARNING,
                 )
             }
             state = s
@@ -77,7 +77,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
             combinacionAnterior = "00000"
             state = s.copy(
                 fingers = Finger.entries.map { FingerState(false, "BLOQUEADO") },
-                activeCountText = "🔒 Sensores Bloqueados",
+                activeCountText = "Sensores bloqueados",
                 message = MessageState(
                     "Mano abajo — Sensores bloqueados", Tone.LOCKED,
                     "Vuelve a la posición inicial para usar los dedos", Tone.LOCKED,
@@ -112,7 +112,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
                 FingerState(a == 1, if (a == 1) "DOBLADO" else "REPOSO"),
                 FingerState(me == 1, if (me == 1) "DOBLADO" else "REPOSO"),
             ),
-            activeCountText = "${p + i + m + a + me} / 5 Doblados",
+            activeCountText = "${p + i + m + a + me} de 5 doblados",
         )
 
         // Al soltar el pulgar se apaga la alarma, también si el índice sigue
@@ -143,7 +143,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
                 mensajeActualMostrado = frase
                 if (frase != ultimaOracion) {
                     events += GloveEvent.Speak(frase)
-                    events += GloveEvent.AddHistory("🗣️ $frase", HistoryKind.NORMAL)
+                    events += GloveEvent.AddHistory(frase, HistoryKind.NORMAL)
                     ultimaOracion = frase
                 }
             }
@@ -151,17 +151,10 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
             return events
         }
 
-        // 5. Pulgar: alarma de emergencia.
-        val combCinco = "$p$i$m$a$me"
+        // 5. Pulgar: solo alarma de emergencia (no forma parte de ninguna combinación).
         val combCuatro = "$i$m$a$me"
 
-        if (combCinco == "11111") {
-            if (emergenciaDisparada) {
-                s = stopAlarm(s, events)
-                emergenciaDisparada = false
-            }
-            contadorPulgarEstable = 0
-        } else if (p == 1) {
+        if (p == 1) {
             contadorPulgarEstable++
             if (contadorPulgarEstable >= UMBRAL_PULGAR && !emergenciaDisparada) {
                 emergenciaDisparada = true
@@ -175,7 +168,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
                 mensajeActualMostrado = "Alerta de emergencia. Necesito ayuda urgente."
                 events += GloveEvent.StartAlarm
                 events += GloveEvent.Speak("¡Alerta de emergencia! Necesito ayuda urgente.")
-                events += GloveEvent.AddHistory("🚨 ¡Alerta de emergencia activada!", HistoryKind.EMERGENCY)
+                events += GloveEvent.AddHistory("¡Alerta de emergencia activada!", HistoryKind.EMERGENCY)
             }
             state = s
             return events
@@ -183,8 +176,8 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
             contadorPulgarEstable = 0
         }
 
-        // 6. Combinación de 4 bits (o la especial de 5).
-        val combActual = if (combCinco == "11111") combCinco else combCuatro
+        // 6. Combinación de 4 bits (índice, medio, anular, meñique).
+        val combActual = combCuatro
         if (combActual == combinacionAnterior) contadorEstable++ else {
             combinacionAnterior = combActual
             contadorEstable = 0
@@ -213,7 +206,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
                     if (item.speak && item.text != ultimaOracion) {
                         events += GloveEvent.Speak(item.text)
                         events += GloveEvent.AddHistory(
-                            "🗣️ ${item.text}", if (item.alert) HistoryKind.EMERGENCY else HistoryKind.NORMAL,
+                            item.text, if (item.alert) HistoryKind.EMERGENCY else HistoryKind.NORMAL,
                         )
                         ultimaOracion = item.text
                     }

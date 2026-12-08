@@ -3,8 +3,8 @@ package com.example.smartfinger.domain
 data class Phrase(val text: String, val speak: Boolean, val alert: Boolean)
 
 /**
- * Diccionario binario de 4 bits (Índice, Medio, Anular, Meñique) + la combinación
- * especial de 5 dedos. Es el mismo que usa la página web alojada en el ESP32.
+ * Diccionario binario de 4 bits (Índice, Medio, Anular, Meñique). El pulgar
+ * no forma combinaciones: solo activa la alarma de emergencia. Es el mismo que usa la página web alojada en el ESP32.
  */
 object GestureDictionary {
 
@@ -24,8 +24,7 @@ object GestureDictionary {
         "0111" to Phrase("Por favor, apaga o baja las luces.", speak = true, alert = false),
         "1011" to Phrase("", speak = false, alert = false),
         "1101" to Phrase("Por favor, llama a mi familiar o cuidador.", speak = true, alert = true),
-        "1111" to Phrase("HOLA, ¿Cómo estas?", speak = true, alert = false),
-        "11111" to Phrase("Necesito comer o alimentarme.", speak = true, alert = false),
+        "1111" to Phrase("Por favor, necesito alimentarme.", speak = true, alert = false),
     )
 
     const val FLEX_MEDIO_PHRASE = "Sí, estoy de acuerdo."
@@ -46,7 +45,6 @@ object GestureDictionary {
         add(GuideEntry("0·FLEX", bits("01000"), "Índice flexionado al máximo → $FLEX_ALTO_PHRASE", alert = false))
         phrases.filter { (code, p) -> code.length == 4 && code != "0000" && code != "1000" && p.text.isNotBlank() }
             .forEach { (code, p) -> add(GuideEntry(code, bits("0$code"), p.text, p.alert)) }
-        phrases["11111"]?.let { add(GuideEntry("11111", bits("11111"), it.text, it.alert)) }
     }
 
     private fun bits(code: String) = code.map { it == '1' }

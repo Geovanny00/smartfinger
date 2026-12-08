@@ -373,6 +373,36 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
       color: #451a03;
       box-shadow: 0 0 16px rgba(245, 158, 11, 0.7);
     }
+    .bent-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .bent-dots { display: inline-flex; gap: 5px; }
+    .bent-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.3);
+      transition: background 0.25s, box-shadow 0.25s, transform 0.25s;
+    }
+    .bent-dot.on {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transform: scale(1.15);
+    }
+    .bent-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .bent-counter.locked .bent-dot { background: rgba(100, 116, 139, 0.45); box-shadow: none; transform: none; }
+    .bent-counter.locked .bent-text { color: #94a3b8; }
     .fingers-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -644,14 +674,23 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
       </div>
 
       <div>
-        <div id="emergencyAlert" class="emergency-banner">🚨 ALARMA DE EMERGENCIA EN ESPERA</div>
+        <div id="emergencyAlert" class="emergency-banner">ALARMA DE EMERGENCIA EN ESPERA</div>
       </div>
     </div>
 
     <div class="glass-card">
       <div class="hand-header">
         <span class="hand-title">Movimiento de los Dedos</span>
-        <span id="activeCount" class="active-badge">0 / 5 Doblados</span>
+        <span id="bentCounter" class="bent-counter">
+          <span class="bent-dots">
+            <span id="dot-p" class="bent-dot c-pulgar"></span>
+            <span id="dot-i" class="bent-dot c-indice"></span>
+            <span id="dot-m" class="bent-dot c-medio"></span>
+            <span id="dot-a" class="bent-dot c-anular"></span>
+            <span id="dot-me" class="bent-dot c-menique"></span>
+          </span>
+          <span id="activeCount" class="bent-text">0 de 5 doblados</span>
+        </span>
       </div>
 
       <div id="fingersGrid" class="fingers-grid">
@@ -886,8 +925,7 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
       "0111":  { texto: "Por favor, apaga o baja las luces.", hablar: true, alerta: false },
       "1011":  { texto: "", hablar: false, alerta: false },
       "1101":  { texto: "Por favor, llama a mi familiar o cuidador.", hablar: true, alerta: true },
-      "1111":  { texto: "HOLA, ¿Cómo estas?", hablar: true, alerta: false },
-      "11111": { texto: "Necesito comer o alimentarme.", hablar: true, alerta: false }
+      "1111":  { texto: "Por favor, necesito alimentarme.", hablar: true, alerta: false }
     };
 
     let vozActiva = true;
@@ -1074,10 +1112,10 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
         .then(r => {
           if (r && r.ok) {
             btn.innerText = "✅ Posición Guardada";
-            agregarAlHistorial("🎯 Posición inicial de la mano calibrada.", "normal");
+            agregarAlHistorial("Posición inicial de la mano calibrada.", "normal");
           } else {
             btn.innerText = "⚠️ Sin sensor de postura";
-            agregarAlHistorial("⚠️ No se pudo calibrar: sensor de postura no detectado.", "warning");
+            agregarAlHistorial("No se pudo calibrar: sensor de postura no detectado.", "warning");
           }
         })
         .catch(() => {
@@ -1200,7 +1238,7 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
       document.body.classList.remove('global-emergency');
       const banner = document.getElementById('emergencyAlert');
       banner.classList.remove('active');
-      banner.innerText = "🚨 ALARMA DE EMERGENCIA EN ESPERA";
+      banner.innerText = "ALARMA DE EMERGENCIA EN ESPERA";
     }
 
     function agregarAlHistorial(frase, tipo = "normal") {
@@ -1224,6 +1262,15 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
       if (lista.children.length > 15) lista.removeChild(lista.lastChild);
     }
 
+    function actualizarContador(estados, bloqueado) {
+      ['p', 'i', 'm', 'a', 'me'].forEach((id, n) => {
+        document.getElementById('dot-' + id).classList.toggle('on', !bloqueado && estados[n] === 1);
+      });
+      document.getElementById('bentCounter').classList.toggle('locked', bloqueado);
+      const total = estados.reduce((x, y) => x + y, 0);
+      document.getElementById('activeCount').innerText = bloqueado ? "Bloqueados" : `${total} de 5 doblados`;
+    }
+
     function actualizarDedoAnimado(id, estaAccionado, etiquetaAccion = "DOBLADO", etiquetaReposo = "REPOSO") {
       const unit = document.getElementById(`unit-${id}`);
       const st = document.getElementById(`st-${id}`);
@@ -1245,9 +1292,9 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
         ? "GUANTE SMARTFINGER CONECTADO"
         : "GUANTE DESCONECTADO";
       if (ok && estabaConectado === false) {
-        agregarAlHistorial("📡 Conexión con el guante recuperada.", "normal");
+        agregarAlHistorial("Conexión con el guante recuperada.", "normal");
       } else if (!ok && estabaConectado === true) {
-        agregarAlHistorial("📡 Se perdió la conexión con el guante.", "warning");
+        agregarAlHistorial("Se perdió la conexión con el guante.", "warning");
       }
     }
 
@@ -1343,7 +1390,7 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
           ultimoAvisoDanoMs = ahoraMs;
           reproducirPitidoAdvertencia();
           hablar("Cuidado, mover mucho la mano puede dañar los sensores.");
-          agregarAlHistorial("⚠️ Movimiento excesivo: riesgo de dañar los sensores.", "warning");
+          agregarAlHistorial("Movimiento excesivo: riesgo de dañar los sensores.", "warning");
         }
         return;
       } else {
@@ -1367,7 +1414,7 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
         actualizarDedoAnimado('a', 0, "DOBLADO", "BLOQUEADO");
         actualizarDedoAnimado('me', 0, "DOBLADO", "BLOQUEADO");
 
-        document.getElementById('activeCount').innerText = "🔒 Sensores Bloqueados";
+        actualizarContador([0, 0, 0, 0, 0], true);
         display.className = "current-sentence sentence-locked";
         display.innerText = "Mano abajo — Sensores bloqueados";
         statusSub.className = "status-sub status-locked";
@@ -1395,8 +1442,7 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
       actualizarDedoAnimado('a', a);
       actualizarDedoAnimado('me', me);
 
-      const totalActivos = pulgarTilt + i + m + a + me;
-      document.getElementById('activeCount').innerText = `${totalActivos} / 5 Doblados`;
+      actualizarContador([pulgarTilt, i, m, a, me], false);
 
       // Al soltar el pulgar se apaga la alarma. Antes esto solo se revisaba más
       // abajo, así que si se soltaba el pulgar mientras el índice seguía flexionado
@@ -1433,30 +1479,24 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
 
           if (fraseFlex !== ultimaOracion) {
             hablar(fraseFlex);
-            agregarAlHistorial("🗣️ " + fraseFlex, "normal");
+            agregarAlHistorial(fraseFlex, "normal");
             ultimaOracion = fraseFlex;
           }
         }
         return;
       }
 
-      const combCinco = `${pulgarTilt}${i}${m}${a}${me}`;
+      // El pulgar solo activa la alarma de emergencia (no forma combinaciones).
       const combCuatro = `${i}${m}${a}${me}`;
 
-      if (combCinco === "11111") {
-        if (emergenciaDisparada) {
-          detenerAlarmaEmergencia();
-          emergenciaDisparada = false;
-        }
-        contadorPulgarEstable = 0;
-      } else if (pulgarTilt === 1) {
+      if (pulgarTilt === 1) {
         contadorPulgarEstable++;
         if (contadorPulgarEstable >= UMBRAL_PULGAR && !emergenciaDisparada) {
           emergenciaDisparada = true;
           cardEl.classList.add('emergency-mode');
           document.body.classList.add('global-emergency');
           bannerEl.classList.add('active');
-          bannerEl.innerText = "🚨 ¡ALARMA DE EMERGENCIA ACTIVADA! 🚨";
+          bannerEl.innerText = "¡ALARMA DE EMERGENCIA ACTIVADA!";
 
           const mensajeEmergencia = "¡ALERTA DE EMERGENCIA! ¡NECESITO AYUDA URGENTE!";
           display.className = "current-sentence sentence-alert";
@@ -1467,14 +1507,14 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
 
           iniciarAlarmaEmergencia();
           hablar("¡Alerta de emergencia! Necesito ayuda urgente.");
-          agregarAlHistorial("🚨 ¡Alerta de emergencia activada!", "emergency");
+          agregarAlHistorial("¡Alerta de emergencia activada!", "emergency");
         }
         return;
       } else {
         contadorPulgarEstable = 0;
       }
 
-      const combActual = (combCinco === "11111") ? combCinco : combCuatro;
+      const combActual = combCuatro;
 
       if (combActual === combinacionAnterior) {
         contadorEstable++;
@@ -1508,7 +1548,7 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
           }
           if (item.hablar && item.texto !== ultimaOracion) {
             hablar(item.texto);
-            agregarAlHistorial("🗣️ " + item.texto, item.alerta ? "emergency" : "normal");
+            agregarAlHistorial(item.texto, item.alerta ? "emergency" : "normal");
             ultimaOracion = item.texto;
           }
         }

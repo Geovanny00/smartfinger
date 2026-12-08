@@ -174,7 +174,7 @@ const FRASES = [
  ["0100","Necesito alimentarme"],["0010","Tengo sed"],["0001","Ir al baño"],["1100","Dolor (alerta)"],
  ["1010","Dificultad para respirar"],["1001","Mareo"],["0110","Cambiar de postura"],["0011","Tengo frío"],
  ["0101","Tengo calor"],["1110","Descansar"],["0111","Bajar las luces"],["1101","Llamar a familiar"],
- ["1111","Hola, ¿cómo estás?"],["11111","Los 5 dedos"],["10000","🚨 Emergencia"]];
+ ["1111","Necesito alimentarme"],["10000","🚨 Emergencia"]];
 const send = q => fetch('/control?' + q).then(cargar);
 function cargar(){ fetch('/estado').then(r=>r.json()).then(s=>{
   for (const k of ['pulgar','medio','anular','menique','desconectado']) document.getElementById(k).classList.toggle('on', s[k]);

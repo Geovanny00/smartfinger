@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Video comercial: solo se versionan los scripts y el guion
+/video/clips_app/
+/video/material/
+/video/salida/

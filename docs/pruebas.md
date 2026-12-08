@@ -49,7 +49,7 @@ Marca cada punto con el guante puesto. Entre paréntesis, cómo hacerlo con el s
 - [ ] Al volver a encenderlo, aparece «Conexión con el guante recuperada».
 
 **Dedos y frases**
-- [ ] En reposo, los cinco dedos dicen REPOSO / EN ESPERA y «0 / 5 Doblados».
+- [ ] En reposo, los cinco dedos dicen REPOSO / EN ESPERA y «0 de 5 doblados».
 - [ ] Cada dedo se marca al doblarlo y se desmarca al estirarlo (si alguno sale al revés, cambiar su `ESTADO_..._ACTIVO` en el sketch).
 - [ ] Al mantener un gesto ~1 s, la frase aparece y se escucha. *(Panel: «Frases rápidas».)*
 - [ ] Mantener el mismo gesto no repite la frase.
@@ -65,7 +65,7 @@ Marca cada punto con el guante puesto. Entre paréntesis, cómo hacerlo con el s
 - [ ] Doblar el pulgar ~0,5 s → alarma, pantalla roja y vibración.
 - [ ] Estirar el pulgar apaga la alarma (también con el índice doblado).
 - [ ] «Silenciar alarma» la apaga y no vuelve a sonar hasta soltar y doblar otra vez el pulgar.
-- [ ] Doblar los cinco dedos dice la frase especial, no la alarma.
+- [ ] Doblar los cuatro dedos (sin el pulgar) dice «Por favor, necesito alimentarme.».
 
 **Postura (MPU-6050)**
 - [ ] Bajar la mano (> 50°) bloquea los dedos: «Sensores bloqueados». *(Panel: ángulo > 50°.)*

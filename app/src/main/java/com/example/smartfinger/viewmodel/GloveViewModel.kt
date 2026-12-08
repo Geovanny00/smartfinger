@@ -64,7 +64,7 @@ class GloveViewModel(app: Application) : AndroidViewModel(app) {
     private val speech = SpeechManager(
         context = app,
         onSpeakingChanged = { speaking -> _uiState.update { it.copy(isSpeaking = speaking) } },
-        onProblem = { msg -> viewModelScope.launch { addHistory("⚠️ $msg", HistoryKind.WARNING) } },
+        onProblem = { msg -> viewModelScope.launch { addHistory(msg, HistoryKind.WARNING) } },
     )
 
     private var historyId = 0L
@@ -87,9 +87,9 @@ class GloveViewModel(app: Application) : AndroidViewModel(app) {
                     .onSuccess { reading ->
                         when (_uiState.value.connection) {
                             ConnectionStatus.CONNECTING ->
-                                addHistory("📡 Conectado al guante ($ip).", HistoryKind.NORMAL)
+                                addHistory("Conectado al guante ($ip).", HistoryKind.NORMAL)
                             ConnectionStatus.DISCONNECTED ->
-                                addHistory("📡 Conexión con el guante recuperada.", HistoryKind.NORMAL)
+                                addHistory("Conexión con el guante recuperada.", HistoryKind.NORMAL)
                             ConnectionStatus.CONNECTED -> Unit
                         }
                         consecutiveFailures = 0
@@ -109,7 +109,7 @@ class GloveViewModel(app: Application) : AndroidViewModel(app) {
                             _uiState.value.connection != ConnectionStatus.DISCONNECTED
                         ) {
                             if (_uiState.value.connection == ConnectionStatus.CONNECTED) {
-                                addHistory("📡 Se perdió la conexión con el guante.", HistoryKind.WARNING)
+                                addHistory("Se perdió la conexión con el guante.", HistoryKind.WARNING)
                             }
                             _uiState.update { it.copy(connection = ConnectionStatus.DISCONNECTED) }
                         }
@@ -161,11 +161,11 @@ class GloveViewModel(app: Application) : AndroidViewModel(app) {
             val result = repository.calibrate(_uiState.value.gloveIp)
             val status = when (result.getOrNull()) {
                 true -> {
-                    addHistory("🎯 Posición inicial de la mano calibrada.", HistoryKind.NORMAL)
+                    addHistory("Posición inicial de la mano calibrada.", HistoryKind.NORMAL)
                     CalibrationStatus.DONE
                 }
                 false -> {
-                    addHistory("⚠️ No se pudo calibrar: sensor de postura no detectado.", HistoryKind.WARNING)
+                    addHistory("No se pudo calibrar: sensor de postura no detectado.", HistoryKind.WARNING)
                     CalibrationStatus.NO_SENSOR
                 }
                 null -> CalibrationStatus.NO_CONNECTION

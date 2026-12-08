@@ -87,11 +87,18 @@ class GestureInterpreterTest {
     }
 
     @Test
-    fun allFiveFingersIsSpecialPhraseNotEmergency() {
+    fun fourFingersWithoutThumbAskForFood() {
+        val four = GloveReading(mpuOk = true, pulgar = 0, indice = 90, flexModo = 2, medio = 100, anular = 100, menique = 100)
+        val events = feed(four, 5)
+        assertTrue(events.none { it == GloveEvent.StartAlarm })
+        assertEquals("Por favor, necesito alimentarme.", interpreter.state.message.sentence)
+    }
+
+    @Test
+    fun allFiveFingersTriggerEmergency() {
         val all = GloveReading(mpuOk = true, pulgar = 100, indice = 90, flexModo = 2, medio = 100, anular = 100, menique = 100)
         val events = feed(all, 5)
-        assertTrue(events.none { it == GloveEvent.StartAlarm })
-        assertEquals("Necesito comer o alimentarme.", interpreter.state.message.sentence)
+        assertTrue(GloveEvent.StartAlarm in events)
     }
 
     @Test
