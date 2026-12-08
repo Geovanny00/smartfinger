@@ -13,7 +13,17 @@ data class GloveReading(
     val manoAbajo: Boolean = false,
     val alertaDano: Boolean = false,
     val mpuOk: Boolean = false,
-)
+    /** Lectura ADC cruda del flex (diagnóstico). `null` en firmwares que no la envían. */
+    val flexCrudo: Int? = null,
+) {
+    /** Modo del flex; si el firmware no lo envía se deduce del porcentaje, como en la web. */
+    val flexMode: Int
+        get() = flexModo ?: when {
+            indice > 65 -> 2
+            indice >= 25 -> 1
+            else -> 0
+        }
+}
 
 enum class Finger(val label: String, val restLabel: String) {
     PULGAR("Pulgar", "EN ESPERA"),

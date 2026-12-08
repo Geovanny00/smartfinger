@@ -67,6 +67,15 @@ class GestureInterpreterTest {
     }
 
     @Test
+    fun releasingThumbWhileIndexFlexedStopsAlarm() {
+        feed(rest.copy(pulgar = 100, indice = 40, flexModo = 1), 2)
+        assertTrue(interpreter.state.alarmRinging)
+        val events = interpreter.process(rest.copy(indice = 40, flexModo = 1))
+        assertTrue(GloveEvent.StopAlarm in events)
+        assertFalse(interpreter.state.alarmRinging)
+    }
+
+    @Test
     fun silencedAlarmDoesNotRetriggerUntilThumbReleased() {
         val thumb = rest.copy(pulgar = 100)
         feed(thumb, 2)

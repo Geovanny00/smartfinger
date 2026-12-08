@@ -58,7 +58,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
                 events += GloveEvent.WarningBeep
                 events += GloveEvent.Speak("Cuidado, mover mucho la mano puede dañar los sensores.")
                 events += GloveEvent.AddHistory(
-                    "⚠️ Movimiento excesivo: riesgo de dañar los sensores y el flex.", HistoryKind.WARNING,
+                    "⚠️ Movimiento excesivo: riesgo de dañar los sensores.", HistoryKind.WARNING,
                 )
             }
             state = s
@@ -80,7 +80,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
                 activeCountText = "🔒 Sensores Bloqueados",
                 message = MessageState(
                     "Mano abajo — Sensores bloqueados", Tone.LOCKED,
-                    "Vuelve a la posición inicial para usar los dedos y el flex", Tone.LOCKED,
+                    "Vuelve a la posición inicial para usar los dedos", Tone.LOCKED,
                 ),
             )
             estabaBloqueado = true
@@ -92,11 +92,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
 
         // 3. Binarización de los dedos.
         val flexPct = r.indice
-        val flexModo = r.flexModo ?: when {
-            flexPct > 65 -> 2
-            flexPct >= 25 -> 1
-            else -> 0
-        }
+        val flexModo = r.flexMode
         val p = if (r.pulgar > 55) 1 else 0
         val i = if (flexModo > 0) 1 else 0
         val m = if (r.medio > 55) 1 else 0
@@ -104,8 +100,8 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
         val me = if (r.menique > 55) 1 else 0
 
         val etiquetaIndice = when (flexModo) {
-            2 -> "FLEX ALTO"
-            1 -> "FLEX MEDIO"
+            2 -> "ALTO"
+            1 -> "MEDIO"
             else -> "DOBLADO"
         }
         s = s.copy(
@@ -118,6 +114,16 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
             ),
             activeCountText = "${p + i + m + a + me} / 5 Doblados",
         )
+
+        // Al soltar el pulgar se apaga la alarma, también si el índice sigue
+        // flexionado (antes la alarma quedaba sonando en ese caso).
+        if (p == 0 && emergenciaDisparada) {
+            s = stopAlarm(s, events)
+            s = s.copy(message = s.message.copy(statusTone = Tone.NORMAL))
+            combinacionAnterior = ""
+            emergenciaDisparada = false
+            contadorPulgarEstable = 0
+        }
 
         // 4. Solo el flex del índice: Sí (media) / No (alta).
         if (flexModo > 0 && p == 0 && m == 0 && a == 0 && me == 0) {
@@ -174,13 +180,7 @@ class GestureInterpreter(private val clock: () -> Long = System::currentTimeMill
             state = s
             return events
         } else {
-            if (emergenciaDisparada) {
-                s = stopAlarm(s, events)
-                s = s.copy(message = s.message.copy(statusTone = Tone.NORMAL))
-                combinacionAnterior = ""
-            }
             contadorPulgarEstable = 0
-            emergenciaDisparada = false
         }
 
         // 6. Combinación de 4 bits (o la especial de 5).

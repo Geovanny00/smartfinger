@@ -20,6 +20,7 @@ data class GloveDataDto(
     val manoAbajo: Boolean = false,
     val alertaDano: Boolean = false,
     val mpuOk: Boolean = false,
+    val flexCrudo: Int? = null,
 ) {
     fun toDomain() = GloveReading(
         pulgar = pulgar,
@@ -32,6 +33,7 @@ data class GloveDataDto(
         manoAbajo = manoAbajo,
         alertaDano = alertaDano,
         mpuOk = mpuOk,
+        flexCrudo = flexCrudo,
     )
 }
 

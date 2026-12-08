@@ -11,6 +11,7 @@ import com.example.smartfinger.domain.GestureInterpreter
 import com.example.smartfinger.domain.GloveDisplayState
 import com.example.smartfinger.domain.GloveEvent
 import com.example.smartfinger.domain.HistoryKind
+import com.example.smartfinger.domain.SensorHistory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +25,7 @@ import java.util.Date
 import java.util.Locale
 
 enum class ConnectionStatus { CONNECTING, CONNECTED, DISCONNECTED }
-enum class CalibrationStatus { IDLE, RUNNING, DONE }
+enum class CalibrationStatus { IDLE, RUNNING, DONE, NO_SENSOR, NO_CONNECTION }
 
 data class HistoryEntry(val id: Long, val text: String, val kind: HistoryKind, val time: String)
 
@@ -36,6 +37,8 @@ data class GloveUiState(
     val isSpeaking: Boolean = false,
     val calibration: CalibrationStatus = CalibrationStatus.IDLE,
     val history: List<HistoryEntry> = emptyList(),
+    /** Datos de las gráficas "Sensores en vivo". */
+    val sensors: SensorHistory = SensorHistory(),
 )
 
 class GloveViewModel(app: Application) : AndroidViewModel(app) {
@@ -74,13 +77,21 @@ class GloveViewModel(app: Application) : AndroidViewModel(app) {
                 val ip = _uiState.value.gloveIp
                 repository.fetchReading(ip)
                     .onSuccess { reading ->
-                        if (_uiState.value.connection != ConnectionStatus.CONNECTED) {
-                            addHistory("📡 Conectado al guante ($ip).", HistoryKind.NORMAL)
+                        when (_uiState.value.connection) {
+                            ConnectionStatus.CONNECTING ->
+                                addHistory("📡 Conectado al guante ($ip).", HistoryKind.NORMAL)
+                            ConnectionStatus.DISCONNECTED ->
+                                addHistory("📡 Conexión con el guante recuperada.", HistoryKind.NORMAL)
+                            ConnectionStatus.CONNECTED -> Unit
                         }
                         consecutiveFailures = 0
                         val events = interpreter.process(reading)
                         _uiState.update {
-                            it.copy(display = interpreter.state, connection = ConnectionStatus.CONNECTED)
+                            it.copy(
+                                display = interpreter.state,
+                                connection = ConnectionStatus.CONNECTED,
+                                sensors = it.sensors.push(reading),
+                            )
                         }
                         events.forEach(::handleEvent)
                     }
@@ -134,17 +145,25 @@ class GloveViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun calibrate() {
-        if (_uiState.value.calibration == CalibrationStatus.RUNNING) return
+        if (_uiState.value.calibration != CalibrationStatus.IDLE) return
         viewModelScope.launch {
             _uiState.update { it.copy(calibration = CalibrationStatus.RUNNING) }
-            val ok = repository.calibrate(_uiState.value.gloveIp).getOrDefault(false)
-            if (ok) {
-                addHistory("🎯 Posición inicial de la mano calibrada.", HistoryKind.NORMAL)
-                _uiState.update { it.copy(calibration = CalibrationStatus.DONE) }
-                delay(1_800)
-            } else {
-                addHistory("⚠️ No se pudo calibrar: revisa la conexión con el guante.", HistoryKind.WARNING)
+            // El ESP32 recalibra el flex siempre; "ok" indica si también pudo
+            // fijar la postura con el MPU-6050 (igual que la página web).
+            val result = repository.calibrate(_uiState.value.gloveIp)
+            val status = when (result.getOrNull()) {
+                true -> {
+                    addHistory("🎯 Posición inicial de la mano calibrada.", HistoryKind.NORMAL)
+                    CalibrationStatus.DONE
+                }
+                false -> {
+                    addHistory("⚠️ No se pudo calibrar: sensor de postura no detectado.", HistoryKind.WARNING)
+                    CalibrationStatus.NO_SENSOR
+                }
+                null -> CalibrationStatus.NO_CONNECTION
             }
+            _uiState.update { it.copy(calibration = status) }
+            delay(1_800)
             _uiState.update { it.copy(calibration = CalibrationStatus.IDLE) }
         }
     }

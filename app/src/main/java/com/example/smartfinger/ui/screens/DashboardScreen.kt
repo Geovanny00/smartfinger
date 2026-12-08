@@ -32,6 +32,7 @@ import com.example.smartfinger.ui.components.GestureGuideCard
 import com.example.smartfinger.ui.components.HistoryCard
 import com.example.smartfinger.ui.components.MessageCard
 import com.example.smartfinger.ui.components.PostureCard
+import com.example.smartfinger.ui.components.SensorChartsCard
 import com.example.smartfinger.ui.components.TopBrandBar
 import com.example.smartfinger.ui.theme.BgBottom
 import com.example.smartfinger.ui.theme.BgEmergencyTop
@@ -94,6 +95,8 @@ fun DashboardScreen(viewModel: GloveViewModel) {
             )
 
             FingersCard(state.display, connected = state.connection == ConnectionStatus.CONNECTED)
+
+            SensorChartsCard(state.sensors)
 
             PostureCard(state.display.posture, state.calibration, viewModel::calibrate)
 

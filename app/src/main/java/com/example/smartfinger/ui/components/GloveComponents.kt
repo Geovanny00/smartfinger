@@ -156,7 +156,7 @@ fun StatusBadge(text: String, background: Color, textColor: Color, modifier: Mod
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text.uppercase(),
         color = TextSoft,
@@ -491,15 +491,15 @@ fun PostureCard(posture: PostureState, calibration: CalibrationStatus, onCalibra
         Spacer(Modifier.height(12.dp))
 
         val (summary, color) = when (posture.status) {
-            PostureStatus.NO_SENSOR -> "MPU-6050 no detectado (revisa SDA 21 / SCL 22)" to TextMuted
+            PostureStatus.NO_SENSOR -> "Sensor de postura no detectado" to TextMuted
             PostureStatus.DAMAGE_RISK -> "Movimiento brusco detectado: mueve la mano más despacio" to AmberPale
-            PostureStatus.LOCKED -> "Mano abajo: sensores y flex desactivados" to TextMuted
+            PostureStatus.LOCKED -> "Mano abajo: sensores desactivados" to TextMuted
             PostureStatus.ACTIVE -> "Mano en posición correcta para usar los sensores" to Green
         }
         Text(summary, color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Text(
             if (posture.status == PostureStatus.NO_SENSOR) {
-                "Protección por giroscopio inactiva"
+                "Protección de postura inactiva"
             } else {
                 "Desviación desde posición inicial: ${posture.angle}°"
             },
@@ -513,9 +513,11 @@ fun PostureCard(posture: PostureState, calibration: CalibrationStatus, onCalibra
                 CalibrationStatus.IDLE -> "🎯 Fijar Posición Inicial"
                 CalibrationStatus.RUNNING -> "⏳ Calibrando..."
                 CalibrationStatus.DONE -> "✅ Posición Guardada"
+                CalibrationStatus.NO_SENSOR -> "⚠️ Sin sensor de postura"
+                CalibrationStatus.NO_CONNECTION -> "⚠️ Sin conexión"
             },
             PillStyle.AMBER,
-            onCalibrate,
+            onClick = { if (calibration == CalibrationStatus.IDLE) onCalibrate() },
         )
 
         AnimatedVisibility(
