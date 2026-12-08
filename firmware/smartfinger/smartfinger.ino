@@ -912,7 +912,7 @@ const char PAGINA_HTML[] PROGMEM = R"=====(
     const DICCIONARIO = {
       "0000":  { texto: "En reposo / Esperando...", hablar: false, alerta: false },
       "1000":  { texto: "Sí, estoy de acuerdo.", hablar: true, alerta: false },
-      "0100":  { texto: "Necesito alimentarme.", hablar: true, alerta: false },
+      "0100":  { texto: "Estoy bien, no te preocupes.", hablar: true, alerta: false },
       "0010":  { texto: "Tengo sed, por favor dame agua.", hablar: true, alerta: false },
       "0001":  { texto: "Necesito ir al baño, por favor ayúdame.", hablar: true, alerta: false },
       "1100":  { texto: "Siento dolor y molestia física.", hablar: true, alerta: true },

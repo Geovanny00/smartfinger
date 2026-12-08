@@ -25,8 +25,8 @@ class GestureInterpreterTest {
         val medio = rest.copy(medio = 100)
         assertTrue(feed(medio, 4).isEmpty())
         val events = interpreter.process(medio)
-        assertTrue(GloveEvent.Speak("Necesito alimentarme.") in events)
-        assertEquals("Necesito alimentarme.", interpreter.state.message.sentence)
+        assertTrue(GloveEvent.Speak("Estoy bien, no te preocupes.") in events)
+        assertEquals("Estoy bien, no te preocupes.", interpreter.state.message.sentence)
         // Mantener el gesto no repite la frase.
         assertTrue(feed(medio, 10).isEmpty())
     }

@@ -11,7 +11,7 @@ object GestureDictionary {
     val phrases: Map<String, Phrase> = linkedMapOf(
         "0000" to Phrase("En reposo / Esperando...", speak = false, alert = false),
         "1000" to Phrase("Sí, estoy de acuerdo.", speak = true, alert = false),
-        "0100" to Phrase("Necesito alimentarme.", speak = true, alert = false),
+        "0100" to Phrase("Estoy bien, no te preocupes.", speak = true, alert = false),
         "0010" to Phrase("Tengo sed, por favor dame agua.", speak = true, alert = false),
         "0001" to Phrase("Necesito ir al baño, por favor ayúdame.", speak = true, alert = false),
         "1100" to Phrase("Siento dolor y molestia física.", speak = true, alert = true),
