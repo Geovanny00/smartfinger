@@ -54,6 +54,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.smartfinger.ui.theme.BgTop
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smartfinger.domain.Finger
@@ -178,18 +180,24 @@ fun TopBrandBar(connection: ConnectionStatus, ip: String, onOpenSettings: () -> 
     ) {
         SmartFingerLogo(Modifier.size(32.dp))
         Spacer(Modifier.width(10.dp))
+        // En pantallas angostas el título se achica hasta caber, en vez de cortarse.
+        var titleScale by remember { mutableStateOf(1f) }
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(color = Color(0xFFF0F6FC))) { append("SMART") }
                 withStyle(SpanStyle(color = Cyan)) { append("FINGER") }
             },
-            fontSize = 16.sp,
+            fontSize = 16.sp * titleScale,
             fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 1.5.sp,
+            letterSpacing = 1.5.sp * titleScale,
             maxLines = 1,
             softWrap = false,
+            overflow = TextOverflow.Clip,
+            onTextLayout = { if (it.hasVisualOverflow && titleScale > 0.6f) titleScale *= 0.93f },
+            // El título es lo único que cede espacio: así la pastilla de conexión y
+            // el botón «?» nunca quedan aplastados en pantallas angostas.
+            modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
         val (dot, label) = when (connection) {
             ConnectionStatus.CONNECTED -> Green to "Conectado"
@@ -203,7 +211,7 @@ fun TopBrandBar(connection: ConnectionStatus, ip: String, onOpenSettings: () -> 
                 .background(Inset)
                 .border(1.dp, dot.copy(alpha = 0.5f), CircleShape)
                 .clickable(onClick = onOpenSettings)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = 10.dp, vertical = 7.dp),
         ) {
             Box(
                 Modifier
@@ -225,17 +233,18 @@ fun TopBrandBar(connection: ConnectionStatus, ip: String, onOpenSettings: () -> 
             Text("⚙", color = TextMuted, fontSize = 13.sp)
         }
         Spacer(Modifier.width(8.dp))
-        // Vuelve a abrir la guía de uso.
+        // Vuelve a abrir la guía de uso: relleno celeste para que se vea siempre,
+        // esté o no conectado el guante.
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(30.dp)
+                .size(34.dp)
+                .shadow(8.dp, CircleShape, spotColor = Cyan, ambientColor = Cyan)
                 .clip(CircleShape)
-                .background(Inset)
-                .border(1.dp, Cyan.copy(alpha = 0.5f), CircleShape)
+                .background(Cyan)
                 .clickable(onClick = onOpenGuide),
         ) {
-            Text("?", color = Cyan, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text("?", color = BgTop, fontSize = 18.sp, fontWeight = FontWeight.Black)
         }
     }
 }
